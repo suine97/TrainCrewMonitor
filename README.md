@@ -28,7 +28,7 @@ TrainCrewMonitorは、溝月レイル/Acty様製作の列車運転ゲーム「TR
 | `TrainCrewMonitor/Features/StartButtonHook.cs` | ATO出発ボタンのキー入力を取得します。 |
 | `TrainCrewMonitor/Features/Tasc/` | TASC/ATO演算、車両性能定義、Xmlデータ定義です。 |
 | `TrainCrewMonitor/Features/Tasc/BrakingCurve*.cs` | ブレーキ曲線(bin)の読み込みと、曲線によるブレーキ段数判定です。 |
-| `TrainCrewMonitor/Data/` | 設定ファイル(勾配・速度制限等のXml、出発ボタンのキー設定)です。段数別減速度・抑速段減速度のXml(`BrakeDeceleration.xml`、`BrakeDeceleration_Air.xml`、`SuppressPattern.xml`)は実行ファイルに埋め込みます(リポジトリには含めないため、ビルド前に `Data/Xml` へ配置してください。無い場合は従来の演算式で動作します)。 |
+| `TrainCrewMonitor/Data/` | 設定ファイル(勾配・速度制限等のXml、出発ボタンのキー設定)です。 |
 | `DLL/TrainCrewInput.dll` | TrainCrew外部APIのライブラリです。 |
 
 # 作成情報
