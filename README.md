@@ -1,7 +1,7 @@
 # TrainCrewMonitor
 
 TrainCrewMonitorは、溝月レイル/Acty様製作の列車運転ゲーム「TRAIN CREW」で動作する、ATO/TASC機能付きモニタリングソフトです。
-![1](https://github.com/user-attachments/assets/4babb6d6-8ec7-4ace-9aee-ad619d4d9dbb)
+<img width="776" height="463" alt="image" src="https://github.com/user-attachments/assets/d130f5ba-90aa-44b3-9ea4-cdbe9c1ae399" />
 
 # 動作環境
 * Windows
