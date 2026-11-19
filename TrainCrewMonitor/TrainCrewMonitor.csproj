@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- ソフトウェア名 (実行ファイル名・ログファイル名に使用) -->
+    <AssemblyName>TrainCrewMonitor</AssemblyName>
+    <RootNamespace>TrainCrewMonitor</RootNamespace>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <UseWindowsForms>true</UseWindowsForms>
+    <OutputPath>..\exe\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- 画面レイアウトを.NET Framework版と同じにするための設定 -->
+    <ApplicationDefaultFont>MS UI Gothic, 9pt</ApplicationDefaultFont>
+    <ApplicationHighDpiMode>DpiUnaware</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TrainCrewInput">
+      <HintPath>..\DLL\TrainCrewInput.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 段数別減速度・抑速段減速度のデータ (実行ファイルに埋め込み、フォルダーへはコピーしない) -->
+    <!-- (リポジトリには含めないため、ファイルがある場合のみ埋め込む。無い場合は従来の演算式で動作) -->
+    <None Remove="Data\Xml\BrakeDeceleration.xml;Data\Xml\BrakeDeceleration_Air.xml;Data\Xml\SuppressPattern.xml" />
+    <EmbeddedResource Include="Data\Xml\BrakeDeceleration.xml" Condition="Exists('Data\Xml\BrakeDeceleration.xml')">
+      <LogicalName>Xml.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Data\Xml\BrakeDeceleration_Air.xml" Condition="Exists('Data\Xml\BrakeDeceleration_Air.xml')">
+      <LogicalName>Xml.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Data\Xml\SuppressPattern.xml" Condition="Exists('Data\Xml\SuppressPattern.xml')">
+      <LogicalName>Xml.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 設定ファイル (ビルド時に実行ファイルのフォルダーへコピー) -->
+    <None Update="Data\Xml\*.xml">
+      <Link>Xml\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Data\StartButtonKeys.ini">
+      <Link>%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>
