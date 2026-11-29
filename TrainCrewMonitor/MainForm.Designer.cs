@@ -1767,7 +1767,7 @@
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            Text = "TrainCrewMonitor Ver.2.0.0 (Build 2026.11.19)";
+            Text = "TrainCrewMonitor Ver.2.0.1 (Build 2026.11.29)";
             TopMost = true;
             GroupBox_Car1.ResumeLayout(false);
             GroupBox_Car1.PerformLayout();
