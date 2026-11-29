@@ -88,6 +88,9 @@ namespace TrainCrewMonitor.Features
         {
             var state = e.Snapshot.TrainState;
 
+            // 動作確認用ログ出力
+            if (!inMainGame) { TestLog.WriteEvent("運転開始"); }
+
             inMainGame = true;
 
             // 信号機情報取得
@@ -104,6 +107,9 @@ namespace TrainCrewMonitor.Features
 
             // TASC/ATO出力
             OutputTASC();
+
+            // 動作確認用ログ出力
+            TestLog.WriteState(state, calculator);
         }
 
         /// <summary>
@@ -191,6 +197,9 @@ namespace TrainCrewMonitor.Features
         {
             bool isSMEEBrake = calculator.IsSMEEBrake;
             bool isReverserNeutral = calculator.IsReverserNeutral;
+
+            // 動作確認用ログ出力
+            TestLog.WriteEvent("リセット");
 
             // TASC/ATO状態初期化
             calculator.Reset();
