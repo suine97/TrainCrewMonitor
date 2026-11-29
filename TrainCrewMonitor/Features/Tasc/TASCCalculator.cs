@@ -354,14 +354,9 @@ namespace TrainCrewMonitor.Features.Tasc
         private int brakingCurveOutputNotch = 0;
 
         /// <summary>
-        /// 停止直前判定速度[km/h]
-        /// (ブレーキ曲線使用時は、この速度未満になったら必要減速度に最も近い段数で判定する。
-        ///  段数を下げた後のブレーキの緩み遅れを毎周期の判定で補正し、停止位置の手前に停車するのを抑える)
-        /// </summary>
-        private readonly float finalApproachSpeed = 5.0f;
-
-        /// <summary>
         /// 停止直前判定 (一度停止直前判定に切り替えたら停車制御の終了まで継続する)
+        /// (ブレーキ曲線使用時は、停車制御(低減)に移行したら必要減速度に最も近い段数で判定する。
+        ///  段数を下げた後のブレーキの緩み遅れを毎周期の判定で補正し、停止位置の手前に停車するのを抑える)
         /// </summary>
         private bool isFinalApproach = false;
 
@@ -1666,8 +1661,8 @@ namespace TrainCrewMonitor.Features.Tasc
         {
             int index;
 
-            // ブレーキ曲線使用時に停止直前判定速度未満になったら停止直前判定に切り替え (停車制御の終了まで継続)
-            if (curveDistance.HasValue && GetActiveBrakingCurve() != null && nowSpeed < finalApproachSpeed) { isFinalApproach = true; }
+            // ブレーキ曲線使用時に停車制御(低減)に移行したら停止直前判定に切り替え (停車制御の終了まで継続)
+            if (curveDistance.HasValue && GetActiveBrakingCurve() != null && TASCPhase == TASCPhase.StopControlReduction) { isFinalApproach = true; }
 
             // ブレーキ曲線があれば、曲線と現在速度の比較で段数を上げ下げして出力 (停止直前判定中は使用しない)
             int curveIndex = 0;
