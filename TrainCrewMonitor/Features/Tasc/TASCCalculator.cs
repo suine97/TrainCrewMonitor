@@ -354,6 +354,18 @@ namespace TrainCrewMonitor.Features.Tasc
         private int brakingCurveOutputNotch = 0;
 
         /// <summary>
+        /// 停止直前判定速度[km/h]
+        /// (ブレーキ曲線使用時は、この速度未満になったら必要減速度に最も近い段数で判定する。
+        ///  段数を下げた後のブレーキの緩み遅れを毎周期の判定で補正し、停止位置の手前に停車するのを抑える)
+        /// </summary>
+        private readonly float finalApproachSpeed = 5.0f;
+
+        /// <summary>
+        /// 停止直前判定 (一度停止直前判定に切り替えたら停車制御の終了まで継続する)
+        /// </summary>
+        private bool isFinalApproach = false;
+
+        /// <summary>
         /// レバーサ中立判定速度[km/h]
         /// (停車制御の開始時にこの速度未満ならレバーサを中立にし、空気ブレーキのみで停車する。
         ///  電磁直通ブレーキ車のみ)
@@ -1654,9 +1666,12 @@ namespace TrainCrewMonitor.Features.Tasc
         {
             int index;
 
-            // ブレーキ曲線があれば、曲線と現在速度の比較で段数を上げ下げして出力
+            // ブレーキ曲線使用時に停止直前判定速度未満になったら停止直前判定に切り替え (停車制御の終了まで継続)
+            if (curveDistance.HasValue && GetActiveBrakingCurve() != null && nowSpeed < finalApproachSpeed) { isFinalApproach = true; }
+
+            // ブレーキ曲線があれば、曲線と現在速度の比較で段数を上げ下げして出力 (停止直前判定中は使用しない)
             int curveIndex = 0;
-            bool isBrakingCurve = curveDistance.HasValue && TryCalcBrakingCurveNotchStep(nowSpeed, curveDistance.Value, out curveIndex);
+            bool isBrakingCurve = curveDistance.HasValue && !isFinalApproach && TryCalcBrakingCurveNotchStep(nowSpeed, curveDistance.Value, out curveIndex);
             if (isBrakingCurve)
             {
                 index = curveIndex;
@@ -1677,6 +1692,12 @@ namespace TrainCrewMonitor.Features.Tasc
             if (!isBrakingCurve && (patternSpeed + 2.0f) < nowSpeed)
             {
                 index++;
+            }
+
+            // 停止直前判定中は、ブレーキ曲線使用時と同じく段数からSAP圧力値を算出する
+            if (isFinalApproach)
+            {
+                brakingCurveOutputNotch = index;
             }
 
             return index;
@@ -2378,6 +2399,21 @@ namespace TrainCrewMonitor.Features.Tasc
         {
             brakingCurveNotch = 0;
             brakingCurveNotchHoldDeadline = null;
+            isFinalApproach = false;
+        }
+
+        /// <summary>
+        /// 動作確認用ログ出力値取得メソッド (確認完了後は削除する)
+        /// </summary>
+        /// <returns>保持段, 判定方式</returns>
+        public string GetTestLogText()
+        {
+            bool isStopControl = (TASCPhase == TASCPhase.StopControl || TASCPhase == TASCPhase.StopControlReduction);
+            string method = !isStopControl ? "" : isFinalApproach ? "停止直前" : (brakingCurveOutputNotch > 0) ? "bin" : "演算式";
+
+            return string.Join(",",
+                (isStopControl && brakingCurveNotch > 0) ? brakingCurveNotch.ToString() : "",
+                method);
         }
 
         /// <summary>

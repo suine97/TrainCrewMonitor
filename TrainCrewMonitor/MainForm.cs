@@ -79,6 +79,10 @@ namespace TrainCrewMonitor
 
             // グローバルホック解除
             startButtonHook.Dispose();
+
+            // 動作確認用ログ出力
+            TestLog.WriteEvent("終了");
+            TestLog.Close();
         }
 
         /// <summary>
