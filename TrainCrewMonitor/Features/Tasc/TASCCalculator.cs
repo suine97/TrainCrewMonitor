@@ -2399,20 +2399,6 @@ namespace TrainCrewMonitor.Features.Tasc
         }
 
         /// <summary>
-        /// 動作確認用ログ出力値取得メソッド (確認完了後は削除する)
-        /// </summary>
-        /// <returns>保持段, 判定方式</returns>
-        public string GetTestLogText()
-        {
-            bool isStopControl = (TASCPhase == TASCPhase.StopControl || TASCPhase == TASCPhase.StopControlReduction);
-            string method = !isStopControl ? "" : isFinalApproach ? "停止直前" : (brakingCurveOutputNotch > 0) ? "bin" : "演算式";
-
-            return string.Join(",",
-                (isStopControl && brakingCurveNotch > 0) ? brakingCurveNotch.ToString() : "",
-                method);
-        }
-
-        /// <summary>
         /// TASC 停車パターン演算メソッド
         /// </summary>
         /// <param name="distance">停止位置までの残り距離[m]</param>
