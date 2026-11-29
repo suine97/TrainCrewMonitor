@@ -1678,26 +1678,13 @@ namespace TrainCrewMonitor.Features.Tasc
                 float[] constDecelerations = trainSpec.ConstDeceleration;
                 List<float> notchDecelerations = constDecelerations.Select(i => i * trainSpec.MaxDeceleration).ToList();
 
-                if (isFinalApproach)
-                {
-                    // 停止直前判定中は、演算減速度を超えない範囲で最も強い段数のインデックスを出力
-                    // (弱めの段数で停止位置に近づき、不足すれば毎周期の判定で強くする)
-                    index = 0;
-                    for (int i = 0; i < notchDecelerations.Count; i++)
-                    {
-                        if (notchDecelerations[i] <= Deceleration) { index = i; }
-                    }
-                }
-                else
-                {
-                    // 演算減速度に最も近い段数のインデックスを出力
-                    index = CalcUtility.FindClosestIndex(notchDecelerations, Deceleration);
-                }
+                // 演算減速度に最も近い段数のインデックスを出力
+                index = CalcUtility.FindClosestIndex(notchDecelerations, Deceleration);
             }
 
             // TASC演算速度との差が大きければ出力ノッチを+1
-            // (ブレーキ曲線の段数は現在速度で止まれる段数、停止直前判定中は現在速度から演算した段数のため、速度超過分は判定済みとして補正しない)
-            if (!isBrakingCurve && !isFinalApproach && (patternSpeed + 2.0f) < nowSpeed)
+            // (ブレーキ曲線の段数は現在速度で止まれる段数のため、速度超過分は判定済みとして補正しない)
+            if (!isBrakingCurve && (patternSpeed + 2.0f) < nowSpeed)
             {
                 index++;
             }
